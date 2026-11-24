@@ -1,4 +1,5 @@
 import Container from "@/components/ui/Container";
+import HeroSlides from "@/components/sections/HeroSlides";
 import Button from "@/components/ui/Button";
 import { whatsappHref } from "@/lib/site-config";
 
@@ -19,7 +20,8 @@ export default function Hero({
   imageAlt: string;
   /** Extra photos that crossfade over the main one; each path is without
    * extension and expects `-768.webp` and `-1440.webp`. Decorative, so they
-   * carry no alt text, and they don't show under reduced motion. */
+   * carry no alt text. They load after the page has (see HeroSlides) and
+   * don't show under reduced motion. */
   slides?: readonly string[];
 }) {
   return (
@@ -39,22 +41,7 @@ export default function Hero({
           fetchPriority="high"
           className="hero-zoom absolute inset-0 h-full w-full object-cover"
         />
-        {slides.map((base, i) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            key={base}
-            src={`${base}-1440.webp`}
-            srcSet={`${base}-768.webp 768w, ${base}-1440.webp 1440w`}
-            sizes="100vw"
-            alt=""
-            aria-hidden="true"
-            width={1440}
-            height={810}
-            fetchPriority="low"
-            decoding="async"
-            className={`hero-slide hero-slide-${i + 1} hero-zoom absolute inset-0 h-full w-full object-cover`}
-          />
-        ))}
+        <HeroSlides slides={slides} />
       </div>
       <Container className="py-24 sm:py-32 lg:py-40">
         <div className="hero-rise max-w-3xl">
