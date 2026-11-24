@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/site-config";
 import { projectsInDisplayOrder } from "@/lib/projects";
 import { serviceUrl } from "@/lib/services";
+import { wmSrc } from "@/lib/watermark";
 
 export const dynamic = "force-static";
 
@@ -44,8 +45,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified,
     changeFrequency: "yearly",
     priority: 0.6,
-    // Real photos only; placeholders have no file.
-    images: p.gallery.flatMap((s) => (s.photo ? [`${siteUrl}${s.photo.src}`] : [])),
+    // Real photos only (placeholders have no file), as their fully
+    // watermarked copies so Google Images lists those.
+    images: p.gallery.flatMap((s) =>
+      s.photo ? [`${siteUrl}${wmSrc(s.photo.src)}`] : [],
+    ),
   }));
   const services: MetadataRoute.Sitemap = siteConfig.services.map((s) => ({
     url: `${siteUrl}${serviceUrl(s)}`,

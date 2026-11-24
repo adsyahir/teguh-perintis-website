@@ -1,33 +1,44 @@
-"""Add the hidden watermark band to photos, in place.
+"""Watermark photos, two ways.
 
-Each photo gets a navy band added under it with the white TP mark and the
-company name. The site never shows the band: <BandedImage> sizes its frame to
-the photo's own shape and clips the band off (see src/lib/band.ts). Anyone
-who opens the file in a new tab, saves it, or finds it on Google Images gets
-the whole file, band included. The script also regenerates the photo's
-thumb/ copy (from the clean photo, with its own band) and embeds copyright
-XMP (creator, credit, rights) that Google Images can show.
+For every photo given (and its thumb/ copy, if it has one):
 
-NOT idempotent: run it once per photo, on a clean file. After adding a
-photo, keep its width/height in site-config as the CLEAN photo's size.
-Usage, from the repo root:
+1. Writes a sibling `<name>.wm.webp`: the photo with "TEGUH PERINTIS"
+   repeated diagonally across it. The site lays this copy over the shown
+   photo, invisible (see src/components/ui/ProtectedImage.tsx), so "Save
+   image as", "Open image in new tab", long-press save and drag all give it.
+2. Overwrites the photo itself with a small see-through TP mark in the
+   bottom-right corner, so a screenshot of the page still carries the logo.
+
+Both files get copyright XMP (creator, credit, rights) for Google Images.
+
+NOT idempotent: run it once per photo, on a clean export. Usage, from the
+repo root:
 
     python3 scripts/watermark.py public/images/projects/<slug>/project-NN-NN.webp ...
+
+Service card photos are shown cropped top and bottom (object-cover in a
+short, wide box), so run them with --raise, which lifts the corner mark clear
+of that crop:
+
+    python3 scripts/watermark.py --raise public/images/services/service-*.webp
 
 Needs Pillow and webpmux (brew install webp).
 """
 
+import math
 import os
 import subprocess
 import sys
 import tempfile
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-LOGO = Image.open("public/images/logo-mark-white.png").convert("RGBA")
 FONT = "assets/fonts/Poppins-Bold.ttf"
-NAVY = (2, 38, 98)
-TEXTS = ["Teguh Perintis Sdn. Bhd.  ·  teguhperintis.com", "Teguh Perintis Sdn. Bhd.", "Teguh Perintis"]
+LOGO = Image.open("public/images/logo-mark-white.png").convert("RGBA")
+TEXT = "TEGUH PERINTIS"
+OPACITY = 0.22  # the white text
+SHADOW = 0.12  # a dark outline so it also reads on white roofs and skies
+ANGLE = 30
 XMP = """<?xpacket begin='﻿' id='W5M0MpCehiHzreSzNTczkc9d'?>
 <x:xmpmeta xmlns:x='adobe:ns:meta/'><rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>
 <rdf:Description rdf:about='' xmlns:dc='http://purl.org/dc/elements/1.1/' xmlns:photoshop='http://ns.adobe.com/photoshop/1.0/' xmlns:xmpRights='http://ns.adobe.com/xap/1.0/rights/'>
@@ -40,34 +51,70 @@ XMP = """<?xpacket begin='﻿' id='W5M0MpCehiHzreSzNTczkc9d'?>
 <?xpacket end='w'?>"""
 
 
-def band_height(w):
-    """Keep in sync with bandHeight() in src/lib/band.ts."""
-    return max(24, round(w * 0.06))
+def wm_path(path):
+    return path[: -len(".webp")] + ".wm.webp"
 
 
-def with_band(photo):
-    """The photo with the watermark band added under it."""
+def watermarked(photo):
+    """The photo with TEXT tiled diagonally across it."""
     w, h = photo.size
-    bh = band_height(w)
-    out = Image.new("RGB", (w, h + bh), NAVY)
-    out.paste(photo.convert("RGB"), (0, 0))
+    size = max(12, round(max(w, h) * 0.04))
+    font = ImageFont.truetype(FONT, size)
+    tw = round(font.getlength(TEXT))
+    step_x, step_y = tw + size * 3, size * 4
 
-    logo_h = round(bh * 0.55)
-    logo = LOGO.resize((round(LOGO.width * logo_h / LOGO.height), logo_h), Image.LANCZOS)
-    font = ImageFont.truetype(FONT, max(9, round(bh * 0.36)))
-    gap = round(logo_h * 0.4)
-    # The longest wording that fits, centred.
-    for text in TEXTS:
-        total = logo.width + gap + round(font.getlength(text))
-        if total <= w - 2 * gap:
-            break
-    x = (w - total) // 2
-    y = h + (bh - logo_h) // 2
-    out.paste(logo, (x, y), logo)
-    ImageDraw.Draw(out).text(
-        (x + logo.width + gap, h + bh / 2), text, font=font, fill=(255, 255, 255), anchor="lm"
+    # Draw on a square big enough to cover the photo at any rotation.
+    side = math.ceil(math.hypot(w, h)) + step_x
+    layer = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer)
+    for row, y in enumerate(range(0, side, step_y)):
+        offset = (row % 2) * step_x // 2  # stagger alternate rows
+        for x in range(-step_x + offset, side, step_x):
+            draw.text(
+                (x, y),
+                TEXT,
+                font=font,
+                fill=(255, 255, 255, round(255 * OPACITY)),
+                stroke_width=max(1, size // 18),
+                stroke_fill=(0, 0, 0, round(255 * SHADOW)),
+            )
+    layer = layer.rotate(ANGLE, resample=Image.BICUBIC)
+    left, top = (side - w) // 2, (side - h) // 2
+    out = photo.convert("RGBA")
+    out.alpha_composite(layer.crop((left, top, left + w, top + h)))
+    return out.convert("RGB")
+
+
+def cornered(photo, raise_mark=False):
+    """The photo with the TP mark and name, see-through, bottom right."""
+    w, h = photo.size
+    hgt = max(14, min(40, round(min(w, h) * 0.045)))
+    logo = LOGO.resize((round(LOGO.width * hgt / LOGO.height), hgt), Image.LANCZOS)
+    font = ImageFont.truetype(FONT, round(hgt * 0.62))
+    name = "Teguh Perintis"
+    gap = round(hgt * 0.3)
+    sprite = Image.new("RGBA", (logo.width + gap + round(font.getlength(name)), hgt), (0, 0, 0, 0))
+    sprite.alpha_composite(logo, (0, 0))
+    ImageDraw.Draw(sprite).text(
+        (logo.width + gap, hgt / 2), name, font=font, fill=(255, 255, 255, 255), anchor="lm"
     )
-    return out
+    alpha = sprite.getchannel("A").point(lambda v: round(v * 0.7))
+    sprite.putalpha(alpha)
+
+    pad = 4
+    mark = Image.new("RGBA", (sprite.width + 2 * pad, sprite.height + 2 * pad), (0, 0, 0, 0))
+    shadow_alpha = Image.new("L", mark.size, 0)
+    shadow_alpha.paste(alpha.point(lambda v: round(v * 0.65)), (pad, pad + 1))
+    shadow = Image.new("RGBA", mark.size, (0, 0, 0, 0))
+    shadow.putalpha(shadow_alpha.filter(ImageFilter.GaussianBlur(2)))
+    mark.alpha_composite(shadow)
+    mark.alpha_composite(sprite, (pad, pad))
+
+    margin = round(hgt * 0.7)
+    bottom = max(margin, round(h * 0.16)) if raise_mark else margin
+    out = photo.convert("RGBA")
+    out.alpha_composite(mark, (w - mark.width - margin, h - mark.height - bottom))
+    return out.convert("RGB")
 
 
 def save_webp(img, path):
@@ -82,16 +129,17 @@ def save_webp(img, path):
         os.unlink(f.name)
 
 
-def process(path):
-    photo = Image.open(path).convert("RGB")
+def process(path, raise_mark=False):
     thumb = os.path.join(os.path.dirname(path), "thumb", os.path.basename(path))
-    if os.path.exists(thumb):
-        size = Image.open(thumb).size
-        save_webp(with_band(photo.resize(size, Image.LANCZOS)), thumb)
-    save_webp(with_band(photo), path)
+    for file in [path] + ([thumb] if os.path.exists(thumb) else []):
+        photo = Image.open(file).convert("RGB")
+        save_webp(watermarked(photo), wm_path(file))
+        save_webp(cornered(photo, raise_mark), file)
 
 
 if __name__ == "__main__":
-    for p in sys.argv[1:]:
-        process(p)
+    args = sys.argv[1:]
+    raise_mark = "--raise" in args
+    for p in (a for a in args if a != "--raise"):
+        process(p, raise_mark)
         print("ok", p)

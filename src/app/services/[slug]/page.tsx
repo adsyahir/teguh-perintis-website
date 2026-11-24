@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import BandedImage from "@/components/ui/BandedImage";
+import ProtectedImage from "@/components/ui/ProtectedImage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { pageUrls } from "@/lib/page-metadata";
@@ -73,7 +73,7 @@ export default async function ServicePage({ params }: Props) {
       <Section>
         <div className="grid items-start gap-10 lg:grid-cols-2">
           {service.image ? (
-            <BandedImage
+            <ProtectedImage
               src={service.image}
               alt={service.altText}
               width={800}

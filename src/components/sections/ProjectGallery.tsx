@@ -1,6 +1,6 @@
 "use client";
 
-import BandedImage from "@/components/ui/BandedImage";
+import ProtectedImage from "@/components/ui/ProtectedImage";
 import { useRef, useState } from "react";
 import GalleryPlaceholder from "@/components/ui/GalleryPlaceholder";
 import { lightboxItems, thumbSrc, tileClass } from "@/lib/gallery";
@@ -117,14 +117,11 @@ export default function ProjectGallery({
         onClick={() => open(at)}
         className={`group relative block h-full w-full cursor-zoom-in overflow-hidden rounded-lg bg-slate-100 ${focusRing}`}
       >
-        <BandedImage
+        <ProtectedImage
           src={large ? photo.src : thumbSrc(photo.src)}
+          fill
           alt={photo.alt}
-          width={photo.width}
-          height={photo.height}
-          fit="cover"
-          className="absolute inset-0"
-          zoomClassName="transition-transform duration-300 motion-safe:group-hover:scale-105"
+          className="object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
           {...(first && { loading: "eager", fetchPriority: "high" })}
         />
         <span className="sr-only">, open larger view</span>
@@ -204,20 +201,15 @@ export default function ProjectGallery({
           onPointerCancel={() => (swipe.current = null)}
         >
           {item && (
-            <figure className="flex max-h-full w-full flex-col items-center">
-              {/* As large as fits under the controls, never past the
-                  photo's own size. */}
-              <BandedImage
+            <figure className="flex max-h-full flex-col items-center">
+              <ProtectedImage
                 key={item.src}
                 src={item.src}
                 width={item.width}
                 height={item.height}
                 alt={item.alt}
-                draggable={false}
-                className="rounded motion-safe:animate-fade-in"
-                style={{
-                  width: `min(100%, ${item.width}px, (100dvh - 9rem) * ${item.width / (item.height - 2)})`,
-                }}
+                wrapperClassName="max-w-full"
+                className="h-auto max-h-[calc(100dvh-9rem)] w-auto max-w-full rounded object-contain motion-safe:animate-fade-in"
               />
               {/* Shot kinds (wide view, close-up, ...) order the gallery but
                   aren't shown; only a written caption appears. */}

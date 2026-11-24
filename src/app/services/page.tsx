@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { pageUrls } from "@/lib/page-metadata";
-import BandedImage from "@/components/ui/BandedImage";
+import ProtectedImage from "@/components/ui/ProtectedImage";
 import Link from "next/link";
 import PhotoComingSoon from "@/components/ui/PhotoComingSoon";
 import PageHero from "@/components/sections/PageHero";
@@ -43,12 +43,13 @@ export default function ServicesPage() {
                 className="grid items-center gap-10 lg:grid-cols-2"
               >
                 {service.image ? (
-                  <BandedImage
+                  <ProtectedImage
                     src={service.image}
                     alt={service.altText}
                     width={800}
                     height={600}
-                    className={`rounded-lg ${index % 2 === 1 ? "lg:order-last" : ""}`}
+                    className="rounded-lg"
+                    wrapperClassName={index % 2 === 1 ? "lg:order-last" : ""}
                   />
                 ) : (
                   <PhotoComingSoon
