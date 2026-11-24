@@ -2022,7 +2022,7 @@ export const siteConfig = {
       ],
       image: "/images/services/service-domes.webp",
       altText:
-        "Large gold aluminium dome on a mosque roof, with two installers working on it",
+        "Aerial view of Masjid Wadi Hassan, with two gold scale-clad aluminium domes and a minaret",
     },
     {
       id: "windows-glazing-cladding",
