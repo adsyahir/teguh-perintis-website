@@ -45,7 +45,7 @@ export default function JsonLd() {
     },
     hasMap: contact.googleBusinessUrl,
     areaServed: { "@type": "Country", name: "Malaysia" },
-    sameAs: [contact.googleBusinessUrl],
+    sameAs: [contact.googleBusinessUrl, contact.linkedinUrl],
     openingHoursSpecification: [
       {
         "@type": "OpeningHoursSpecification",
