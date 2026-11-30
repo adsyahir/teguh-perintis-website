@@ -42,3 +42,6 @@ next-env.d.ts
 
 # client source files (≈760MB, not for the repo)
 /docs/
+
+# Python bytecode from scripts/
+__pycache__/

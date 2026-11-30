@@ -1,4 +1,5 @@
 import { coverOf } from "@/lib/gallery";
+import { wmSrc } from "@/lib/watermark";
 import { projectDescription } from "@/lib/projects";
 import { siteConfig, type Project } from "@/lib/site-config";
 
@@ -46,8 +47,9 @@ export default function ProjectJsonLd({ project }: { project: Project }) {
             {
               "@type": "ImageObject",
               "@id": abs(slot.photo.src),
-              url: abs(slot.photo.src),
-              contentUrl: abs(slot.photo.src),
+              // The fully watermarked copy, for Google Images.
+              url: abs(wmSrc(slot.photo.src)),
+              contentUrl: abs(wmSrc(slot.photo.src)),
               width: slot.photo.width,
               height: slot.photo.height,
               caption: slot.photo.alt,
