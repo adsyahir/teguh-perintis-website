@@ -50,6 +50,7 @@ const contact = {
   // The Google Business Profile listing, as its stable CID link. Emitted as
   // schema.org sameAs so Google ties this site to the existing map listing.
   googleBusinessUrl: "https://maps.google.com/?cid=800152553011140462",
+  linkedinUrl: "https://www.linkedin.com/company/teguh-perintis-sdn-bhd/",
   // Pre-filled subject for the "Email Us" button on the contact page.
   emailSubject: "Project enquiry",
   whatsappMessage:
