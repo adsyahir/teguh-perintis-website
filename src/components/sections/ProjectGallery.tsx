@@ -1,6 +1,6 @@
 "use client";
 
-import ProtectedImage from "@/components/ui/ProtectedImage";
+import Image from "next/image";
 import { useRef, useState } from "react";
 import GalleryPlaceholder from "@/components/ui/GalleryPlaceholder";
 import { lightboxItems, thumbSrc, tileClass } from "@/lib/gallery";
@@ -117,7 +117,7 @@ export default function ProjectGallery({
         onClick={() => open(at)}
         className={`group relative block h-full w-full cursor-zoom-in overflow-hidden rounded-lg bg-slate-100 ${focusRing}`}
       >
-        <ProtectedImage
+        <Image
           src={large ? photo.src : thumbSrc(photo.src)}
           fill
           alt={photo.alt}
@@ -202,13 +202,13 @@ export default function ProjectGallery({
         >
           {item && (
             <figure className="flex max-h-full flex-col items-center">
-              <ProtectedImage
+              <Image
                 key={item.src}
                 src={item.src}
                 width={item.width}
                 height={item.height}
                 alt={item.alt}
-                wrapperClassName="max-w-full"
+                draggable={false}
                 className="h-auto max-h-[calc(100dvh-9rem)] w-auto max-w-full rounded object-contain motion-safe:animate-fade-in"
               />
               {/* Shot kinds (wide view, close-up, ...) order the gallery but

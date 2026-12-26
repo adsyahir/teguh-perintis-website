@@ -1,4 +1,4 @@
-import ProtectedImage from "@/components/ui/ProtectedImage";
+import Image from "next/image";
 import Link from "next/link";
 import PhotoComingSoon from "@/components/ui/PhotoComingSoon";
 import { serviceUrl } from "@/lib/services";
@@ -9,7 +9,7 @@ export default function ServiceCard({ service }: { service: Service }) {
     <article className="reveal group overflow-hidden rounded-lg border border-slate-200 bg-white transition-shadow hover:shadow-lg">
       <div className="overflow-hidden">
         {service.image ? (
-          <ProtectedImage
+          <Image
             src={service.image}
             alt={service.altText}
             width={800}
