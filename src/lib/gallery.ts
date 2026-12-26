@@ -47,12 +47,13 @@ export function gallerySections(p: Project): {
 export type LightboxItem = GalleryPhoto & { kind: ShotKind };
 
 /** Width of the small copies in each project's thumb/ folder. */
-export const THUMB_WIDTH = 800;
+export const THUMB_WIDTH = 1280;
 
 /** The small copy of a project photo, for cards and ordinary gallery tiles.
  * images are `unoptimized` (static export), so next/image can't resize; these
- * keep phones from downloading 1440px files for ~180px tiles. The full file is
- * still used by the lightbox and by tiles that span the grid. */
+ * keep cards from downloading 2048px files. 1280px stays sharp on a 3x phone
+ * and a 2x desktop alike. The full file is used by the lightbox and by tiles
+ * that span the grid. */
 export function thumbSrc(src: string) {
   // /images/projects/<slug>/<file> -> /images/projects/<slug>/thumb/<file>
   return src.replace(/\/([^/]+)$/, "/thumb/$1");

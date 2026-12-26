@@ -15,29 +15,27 @@ export default function Hero({
   eyebrow?: string;
   title: string;
   subtitle: string;
-  /** Path without extension; expects `${imageBase}-{768,1280,1920}.webp` */
+  /** Path without extension; expects `${imageBase}.webp` */
   imageBase: string;
   imageAlt: string;
   /** Extra photos that crossfade over the main one; each path is without
-   * extension and expects `-768.webp` and `-1440.webp`. Decorative, so they
+   * extension and expects `.webp`. Decorative, so they
    * carry no alt text. They load after the page has (see HeroSlides) and
    * don't show under reduced motion. */
   slides?: readonly string[];
 }) {
   return (
     <div className="dark-section relative isolate overflow-hidden bg-primary-900">
-      {/* Plain img instead of next/image: static export cannot generate a
-          srcset, and this full-bleed LCP image needs responsive sizes plus
-          high fetch priority to load fast on mobile. */}
+      {/* Plain img instead of next/image, for high fetch priority on this
+          LCP image. One full-size file for every screen: a phone crops the
+          16:9 photo to its tall hero, so it needs as many pixels as a desktop. */}
       <div className="absolute inset-0 -z-10 opacity-30">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={`${imageBase}-1280.webp`}
-          srcSet={`${imageBase}-768.webp 768w, ${imageBase}-1280.webp 1280w, ${imageBase}-1920.webp 1920w`}
-          sizes="100vw"
+          src={`${imageBase}.webp`}
           alt={imageAlt}
-          width={1920}
-          height={1280}
+          width={2560}
+          height={1440}
           fetchPriority="high"
           className="hero-zoom absolute inset-0 h-full w-full object-cover"
         />

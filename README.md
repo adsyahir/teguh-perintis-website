@@ -100,11 +100,13 @@ against the Google Business Profile listing.
 
 ### Images and logos
 
-All images are **WebP, pre-sized for their slot** (this keeps the mobile PageSpeed score high) and are never upscaled. Project photos come from the client's `docs/Website/<Category>/<Project name>/` folders and, for projects 21–26, `docs/update/<Project name>/`; the hero, about and service images were extracted from `docs/TP - Portfolio_Digital.pdf`.
+All images are **WebP, pre-sized for their slot** (this keeps the mobile PageSpeed score high) and are never upscaled. Project photos come from the client's `docs/Website/<Category>/<Project name>/` folders and, for projects 21–26, `docs/update/<Project name>/`; the about and most service images were extracted from `docs/TP - Portfolio_Digital.pdf`.
 
 | File | Source | Width |
 |---|---|---|
-| `hero-home-{768,1280,1920}.webp` | PDF page 10, `img-010-078` | 768 / 1280 / 1920 |
+| `hero-home.webp` | `docs/Website/Supply and Install Aluminium Dome/Masjid Muhammad Al-Fateh, Forest Height, Negeri Sembilan/1.jpeg` | 2560 |
+| `hero-home-2.webp` | `docs/Website/Dome Refurbishment/Masjid Jumhuriyyah Taman Datuk Haron/6.JPG` | 2560 |
+| `hero-home-3.webp` | `docs/Website/Supply and Install Aluminium Dome/Masjid Tuminah Hamidi Bagan Datuk Perak/1.jpg` (its full size) | 1525 |
 | `about-company.webp` | PDF page 1, `img-001-002` (cropped 4:3) | 800 |
 | `services/service-domes.webp` | `projects/masjid-wadi-hassan-johor-bahru/project-01-01.webp`, cropped 4:3 | 800 |
 | `services/service-windows-cladding.webp` | `img-016-108` | 800 |
@@ -113,16 +115,16 @@ All images are **WebP, pre-sized for their slot** (this keeps the mobile PageSpe
 | `services/service-refurbishment.webp` | `img-011-081` | 800 |
 | `services/service-roofing.webp` | `docs/Website/Dome Refurbishment/Kompleks Pentadbiran Kerajaan Persekutuan Sabah/DJI_0575.JPG`, cropped 4:3 | 800 |
 | `projects/<slug>/` | one folder per project, named after its page address (`/projects/<slug>`): its gallery photos, a `thumb/` folder of small copies, and `og.jpg` | — |
-| `projects/<slug>/project-NN-01.webp` … | gallery photos from `docs/Website/`, numbered in folder order; the shot kind is set in `site-config.ts` | ≤ 1440 |
+| `projects/<slug>/project-NN-01.webp` … | gallery photos from `docs/Website/`, numbered in folder order; the shot kind is set in `site-config.ts` | ≤ 2048 |
 | `projects/<slug>/project-NN.webp`, `project-NN-<kind>.webp` | the earlier photos extracted from the portfolio PDF. Where the client's folder had the same shot at higher resolution, the gallery uses that file instead and the PDF copy was removed | ≤ 1500 |
-| `projects/<slug>/thumb/<same name>.webp` | small copy of every gallery photo, used by project cards and ordinary gallery tiles; the full file is used by the lightbox and by tiles that span the grid | ≤ 800 |
+| `projects/<slug>/thumb/<same name>.webp` | small copy of every gallery photo, used by project cards and ordinary gallery tiles; the full file is used by the lightbox and by tiles that span the grid | ≤ 1280 |
 | `projects/<slug>/og.jpg` | the project's share image (Open Graph), a centred 1200:630 crop of the cover source, scaled down only | ≤ 1200 |
 | `logo-mark.webp` | navy mark, 96px high | 152 |
 | `logo-mark-white.png` | white mark (footer, OG card), 160px high | 254 |
 | `logo.png` | primary lockup, 512 × 512, transparent (JSON-LD logo) | 512 |
 | `favicon.ico`, `apple-touch-icon.png` | mark; ico 16/32/48 transparent, touch icon 180 on white | — |
 
-Project photos were converted with Pillow: rotated by their EXIF orientation, scaled down to at most 1440px wide, and saved as WebP at quality 74 with the metadata stripped. Project folder names give the project titles, and the top-level folder gives the category (the type filter on `/projects`).
+Project photos were converted with Pillow: rotated by their EXIF orientation, scaled down to at most 2048px wide (thumbs 1280px; never upscaled), and saved as WebP at quality 82 with the metadata stripped. Phones and desktops get the same files: a 1280px thumb is sharp on a 3x phone and a 2x desktop, and the hero uses one full-size file because a phone crops it to a tall screen. Project folder names give the project titles, and the top-level folder gives the category (the type filter on `/projects`).
 
 The other photos were extracted from the PDF with `pdfimages -all -p "docs/TP - Portfolio_Digital.pdf" /tmp/pdf/img` and converted with `cwebp -q 70`.
 
@@ -136,8 +138,8 @@ Logos come from `docs/TP - Design Files/Logo/` (transparent, heavily padded PNGs
 
 Each project has a `gallery` in `site-config.ts`: its photos, plus a placeholder slot (`{ kind: "interior" }`, no `photo`) for any core kind it doesn't have a photo of yet. Placeholders are currently **hidden** (`SHOW_PLACEHOLDERS = false` in `src/lib/gallery.ts`); set it to `true` to show a "Photo coming soon" tile for each one. The slots stay in the data so that switch works.
 
-1. Export the photo at no more than 1440px wide: `cwebp -q 74 -m 6 -metadata none -resize 1440 0 in.jpg -o public/images/projects/<slug>/project-NN-<n>.webp` (drop `-resize` if it's already narrower).
-2. Make its small copy: `cwebp -q 74 -m 6 -metadata none -resize 800 0 public/images/projects/<slug>/project-NN-<n>.webp -o public/images/projects/<slug>/thumb/project-NN-<n>.webp` (or copy the file if it's 800px or narrower).
+1. Export the photo at no more than 2048px wide: `cwebp -q 82 -m 6 -metadata none -resize 2048 0 in.jpg -o public/images/projects/<slug>/project-NN-<n>.webp` (drop `-resize` if it's already narrower).
+2. Make its small copy: `cwebp -q 82 -m 6 -metadata none -resize 1280 0 public/images/projects/<slug>/project-NN-<n>.webp -o public/images/projects/<slug>/thumb/project-NN-<n>.webp` (or copy the file if it's 1280px or narrower).
 3. Add `{ kind, photo: { src, width, height, alt } }` to the gallery (`width` and `height` are the file's real size; `alt` describes this photo specifically). If it fills a core kind, delete that kind's placeholder.
 
 Rules (checked at build time by `assertGallery` in `src/lib/gallery.ts`): each of the 4 core kinds (far, close, interior, detail) has a slot, either a photo or a placeholder; at most 16 slots; and exactly one `cover: true` slot that has a photo.

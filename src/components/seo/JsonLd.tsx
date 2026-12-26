@@ -25,7 +25,7 @@ export default function JsonLd() {
     url: contact.siteUrl,
     telephone: contact.phoneE164,
     email: contact.email,
-    image: `${contact.siteUrl}/images/hero-home-1280.webp`,
+    image: `${contact.siteUrl}/images/hero-home.webp`,
     logo: `${contact.siteUrl}/images/logo.png`,
     foundingDate: String(company.establishedYear),
     // SSM company number — the identifier the registry and CIDB both use.

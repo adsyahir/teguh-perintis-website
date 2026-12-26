@@ -33,13 +33,11 @@ export default function HeroSlides({ slides }: { slides: readonly string[] }) {
     // eslint-disable-next-line @next/next/no-img-element
     <img
       key={base}
-      src={`${base}-1440.webp`}
-      srcSet={`${base}-768.webp 768w, ${base}-1440.webp 1440w`}
-      sizes="100vw"
+      src={`${base}.webp`}
       alt=""
       aria-hidden="true"
-      width={1440}
-      height={810}
+      width={2560}
+      height={1440}
       decoding="async"
       className={`hero-slide hero-slide-${i + 1} hero-zoom absolute inset-0 h-full w-full object-cover`}
     />
